@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Edit Booking</title>
+  <style>
+    body { font-family: Arial; padding: 30px; }
+    label { display: inline-block; width: 160px; margin-bottom: 8px; }
+    input, select {
+      padding: 6px;
+      width: 220px;
+      margin-bottom: 10px;
+    }
+    .room-inputs, .payment-inputs { margin-top: 20px; }
+    button { padding: 10px 20px; margin-top: 20px; }
+  </style>
+</head>
+<body>
+
+  <h2>Edit Booking</h2>
+
+  <select id="bookingSelector" onchange="loadBooking()">
+    <option value="">-- Select Booking --</option>
+  </select>
+
+  <div id="formSection" style="display:none;">
+    <hr>
+    <label>Name:</label><input type="text" id="guestName" /><br>
+    <label>Phone:</label><input type="text" id="guestPhone" /><br>
+    <label>Booking Date:</label><input type="date" id="bookingDate" /><br>
+    <label>Check-in Date:</label><input type="date" id="checkIn" /><br>
+    <label>Check-out Date:</label><input type="date" id="checkOut" /><br>
+
+    <div class="room-inputs">
+      <h3>Room Booking</h3>
+      <label>Premium Rate (₹):</label><input type="number" id="premiumRate" /><br>
+      <label>Premium Rooms:</label><input type="number" id="premiumRooms" /><br>
+
+      <label>Classic Rate (₹):</label><input type="number" id="classicRate" /><br>
+      <label>Classic Rooms:</label><input type="number" id="classicRooms" /><br>
+
+      <label>Suite Rate (₹):</label><input type="number" id="suiteRate" /><br>
+      <label>Suite Rooms:</label><input type="number" id="suiteRooms" /><br>
+
+      <label><input type="checkbox" id="gstToggle" /> Apply 12% GST</label><br>
+    </div>
+
+    <div class="payment-inputs">
+      <h3>Payment Details</h3>
+      <label>Advance Payment (₹):</label><input type="number" id="advancePayment" /><br>
+      <label>Payment Mode:</label>
+      <select id="paymentMode">
+        <option value="Cash">Cash</option>
+        <option value="UPI">UPI</option>
+        <option value="Card">Card</option>
+        <option value="Bank Transfer">Bank Transfer</option>
+      </select><br>
+      <label>Payment Date:</label><input type="date" id="paymentDate" /><br>
+    </div>
+
+    <button onclick="saveEditedBooking()">Save Changes</button>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.2.0/firebase-app.js";
+    import { getDatabase, ref, onValue, update } from "https://www.gstatic.com/firebasejs/12.2.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDJ6p_-BvbWoO6Yzfao1XUb6950zqYGmYI",
+      authDomain: "hotel-management-system-5d78d.firebaseapp.com",
+      databaseURL: "https://hotel-management-system-5d78d-default-rtdb.firebaseio.com",
+      projectId: "hotel-management-system-5d78d",
+      storageBucket: "hotel-management-system-5d78d.appspot.com",
+      messagingSenderId: "424345664945",
+      appId: "1:424345664945:web:b12b841e2de26400809190",
+      measurementId: "G-K46P5VHQCB"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const bookingsRef = ref(db, "bookings");
+
+    let bookings = {};
+    let selectedKey = null;
+
+    const bookingSelector = document.getElementById("bookingSelector");
+    const formSection = document.getElementById("formSection");
+
+    // Load bookings from Firebase and populate the select dropdown
+    onValue(bookingsRef, (snapshot) => {
+      bookings = snapshot.val() || {};
+      populateSelector();
+    });
+
+    function populateSelector() {
+      // Clear existing options except the default one
+      bookingSelector.innerHTML = `<option value="">-- Select Booking --</option>`;
+      Object.entries(bookings).forEach(([key, booking]) => {
+        const option = document.createElement("option");
+        option.value = key;
+        option.textContent = `${booking.guestName} - Check-in: ${booking.checkIn}`;
+        bookingSelector.appendChild(option);
+      });
+      formSection.style.display = "none"; // hide form when reloading bookings
+    }
+
+    function loadBooking() {
+      selectedKey = bookingSelector.value;
+      if (!selectedKey) {
+        formSection.style.display = "none";
+        return;
+      }
+
+      const booking = bookings[selectedKey];
+      if (!booking) return;
+
+      formSection.style.display = "block";
+
+      document.getElementById("guestName").value = booking.guestName || "";
+      document.getElementById("guestPhone").value = booking.guestPhone || "";
+      document.getElementById("bookingDate").value = booking.bookingDate || "";
+      document.getElementById("checkIn").value = booking.checkIn || "";
+      document.getElementById("checkOut").value = booking.checkOut || "";
+
+      document.getElementById("premiumRate").value = booking.premiumRate || 0;
+      document.getElementById("premiumRooms").value = booking.premiumRooms || 0;
+      document.getElementById("classicRate").value = booking.classicRate || 0;
+      document.getElementById("classicRooms").value = booking.classicRooms || 0;
+      document.getElementById("suiteRate").value = booking.suiteRate || 0;
+      document.getElementById("suiteRooms").value = booking.suiteRooms || 0;
+
+      document.getElementById("gstToggle").checked = booking.gstEnabled || false;
+
+      document.getElementById("advancePayment").value = booking.advancePayment || 0;
+      document.getElementById("paymentMode").value = booking.paymentMode || "Cash";
+      document.getElementById("paymentDate").value = booking.paymentDate || "";
+    }
+
+    async function saveEditedBooking() {
+      if (!selectedKey) {
+        alert("Please select a booking first.");
+        return;
+      }
+
+      const updatedBooking = {
+        guestName: document.getElementById("guestName").value,
+        guestPhone: document.getElementById("guestPhone").value,
+        bookingDate: document.getElementById("bookingDate").value,
+        checkIn: document.getElementById("checkIn").value,
+        checkOut: document.getElementById("checkOut").value,
+        premiumRate: +document.getElementById("premiumRate").value,
+        premiumRooms: +document.getElementById("premiumRooms").value,
+        classicRate: +document.getElementById("classicRate").value,
+        classicRooms: +document.getElementById("classicRooms").value,
+        suiteRate: +document.getElementById("suiteRate").value,
+        suiteRooms: +document.getElementById("suiteRooms").value,
+        gstEnabled: document.getElementById("gstToggle").checked,
+        advancePayment: +document.getElementById("advancePayment").value,
+        paymentMode: document.getElementById("paymentMode").value,
+        paymentDate: document.getElementById("paymentDate").value
+      };
+
+      try {
+        await update(ref(db, `bookings/${selectedKey}`), updatedBooking);
+        alert("Booking updated successfully!");
+      } catch (error) {
+        alert("Error updating booking: " + error.message);
+      }
+    }
+  </script>
+
+</body>
+</html>

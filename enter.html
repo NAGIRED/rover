@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Blissful Stay - Hotel Booking Form</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f7f9fc;
+      margin: 0; padding: 0;
+      color: #333;
+      line-height: 1.5;
+    }
+
+    header {
+      background: #34495e;
+      color: #fff;
+      padding: 20px 0;
+      text-align: center;
+      font-weight: 600;
+      font-size: 1.8rem;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 30px auto;
+      background: #fff;
+      padding: 30px 40px;
+      border-radius: 10px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    }
+
+    h3 {
+      color: #2c3e50;
+      margin-bottom: 15px;
+      border-bottom: 2px solid #27ae60;
+      padding-bottom: 5px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 18px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 1rem;
+      transition: border-color 0.3s ease;
+    }
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    input[type="date"]:focus,
+    select:focus {
+      outline: none;
+      border-color: #27ae60;
+      box-shadow: 0 0 5px #27ae60aa;
+    }
+
+    button {
+      background-color: #27ae60;
+      color: white;
+      padding: 14px 30px;
+      border: none;
+      border-radius: 5px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+    button:disabled {
+      background-color: #8bcf9b;
+      cursor: not-allowed;
+    }
+    button:hover:not(:disabled) {
+      background-color: #219150;
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 25px;
+      font-weight: 600;
+      user-select: none;
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .container {
+        margin: 20px;
+        padding: 20px;
+      }
+    }
+
+    /* Error styling */
+    .error-message {
+      color: #e74c3c;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>Blissful Stay - Hotel Booking Form</header>
+
+  <main class="container" role="main" aria-label="Hotel Booking Form">
+
+    <form id="bookingForm" novalidate>
+      <!-- Guest Details -->
+      <section aria-labelledby="guestDetailsHeading">
+        <h3 id="guestDetailsHeading">Guest Details</h3>
+
+        <label for="guestName">Name <sup aria-hidden="true">*</sup></label>
+        <input type="text" id="guestName" name="guestName" placeholder="Guest Name" required autocomplete="name" />
+
+        <label for="guestPhone">Phone <sup aria-hidden="true">*</sup></label>
+        <input type="text" id="guestPhone" name="guestPhone" placeholder="10-digit Phone Number" maxlength="10" pattern="^\d{10}$" required autocomplete="tel" inputmode="numeric" />
+
+        <label for="bookingDate">Booking Date <sup aria-hidden="true">*</sup></label>
+        <input type="date" id="bookingDate" name="bookingDate" required />
+
+        <label for="checkIn">Check-in Date <sup aria-hidden="true">*</sup></label>
+        <input type="date" id="checkIn" name="checkIn" required />
+
+        <label for="checkOut">Check-out Date <sup aria-hidden="true">*</sup></label>
+        <input type="date" id="checkOut" name="checkOut" required />
+      </section>
+
+      <!-- Room Booking -->
+      <section class="section" aria-labelledby="roomBookingHeading">
+        <h3 id="roomBookingHeading">Room Booking</h3>
+
+        <label for="premiumRate">Premium Rate (₹) <sup aria-hidden="true">*</sup></label>
+        <input type="number" id="premiumRate" name="premiumRate" placeholder="2500" min="0" step="1" required />
+
+        <label for="premiumRooms">Premium Rooms <sup aria-hidden="true">*</sup></label>
+        <input type="number" id="premiumRooms" name="premiumRooms" placeholder="1" min="0" step="1" required />
+
+        <label for="classicRate">Classic Rate (₹) <sup aria-hidden="true">*</sup></label>
+        <input type="number" id="classicRate" name="classicRate" placeholder="3000" min="0" step="1" required />
+
+        <label for="classicRooms">Classic Rooms <sup aria-hidden="true">*</sup></label>
+        <input type="number" id="classicRooms" name="classicRooms" placeholder="1" min="0" step="1" required />
+
+        <label for="suiteRate">Suite Rate (₹) <sup aria-hidden="true">*</sup></label>
+        <input type="number" id="suiteRate" name="suiteRate" placeholder="3500" min="0" step="1" required />
+
+        <label for="suiteRooms">Suite Rooms <sup aria-hidden="true">*</sup></label>
+        <input type="number" id="suiteRooms" name="suiteRooms" placeholder="1" min="0" step="1" required />
+
+        <div class="checkbox-label">
+          <input type="checkbox" id="gstToggle" name="gstToggle" />
+          <label for="gstToggle">Apply 12% GST</label>
+        </div>
+      </section>
+
+      <!-- Payment Details -->
+      <section class="section" aria-labelledby="paymentDetailsHeading">
+        <h3 id="paymentDetailsHeading">Payment Details</h3>
+
+        <label for="advancePayment">Advance Payment (₹) <sup aria-hidden="true">*</sup></label>
+        <input type="number" id="advancePayment" name="advancePayment" placeholder="1000" min="0" step="1" required />
+
+        <label for="paymentMode">Payment Mode <sup aria-hidden="true">*</sup></label>
+        <select id="paymentMode" name="paymentMode" required>
+          <option value="">-- Select Payment Mode --</option>
+          <option value="Cash">Cash</option>
+          <option value="UPI">UPI</option>
+          <option value="Card">Card</option>
+          <option value="Bank Transfer">Bank Transfer</option>
+        </select>
+
+        <label for="paymentDate">Payment Date <sup aria-hidden="true">*</sup></label>
+        <input type="date" id="paymentDate" name="paymentDate" required />
+      </section>
+
+      <button type="submit" id="submitBtn">Generate Invoice</button>
+
+      <p class="error-message" id="formError" aria-live="assertive" style="display:none;"></p>
+    </form>
+
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.2.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.2.0/firebase-analytics.js";
+    import { getDatabase, ref, push } from "https://www.gstatic.com/firebasejs/12.2.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDJ6p_-BvbWoO6Yzfao1XUb6950zqYGmYI",
+      authDomain: "hotel-management-system-5d78d.firebaseapp.com",
+      databaseURL: "https://hotel-management-system-5d78d-default-rtdb.firebaseio.com",
+      projectId: "hotel-management-system-5d78d",
+      storageBucket: "hotel-management-system-5d78d.appspot.com",
+      messagingSenderId: "424345664945",
+      appId: "1:424345664945:web:b12b841e2de26400809190",
+      measurementId: "G-K46P5VHQCB"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const analytics = getAnalytics(app);
+    const db = getDatabase(app);
+
+    // Expose Firebase globally for ease of use
+    window.firebaseDB = db;
+    window.firebaseRef = ref;
+    window.firebasePush = push;
+  </script>
+
+  <script>
+    (() => {
+      const form = document.getElementById("bookingForm");
+      const errorEl = document.getElementById("formError");
+      const submitBtn = document.getElementById("submitBtn");
+
+      // Utility: Show error message
+      function showError(message) {
+        errorEl.textContent = message;
+        errorEl.style.display = "block";
+      }
+
+      function clearError() {
+        errorEl.textContent = "";
+        errorEl.style.display = "none";
+      }
+
+      // Validate form fields more specifically
+      function validateForm(data) {
+        if (!data.guestName.trim()) return "Guest name is required.";
+        if (!/^\d{10}$/.test(data.guestPhone)) return "Phone must be a 10-digit number.";
+        if (!data.bookingDate) return "Booking date is required.";
+        if (!data.checkIn) return "Check-in date is required.";
+        if (!data.checkOut) return "Check-out date is required.";
+
+        if (new Date(data.checkOut) <= new Date(data.checkIn)) return "Check-out date must be after Check-in date.";
+
+        // Room counts >= 0 (integers)
+        if (data.premiumRooms < 0 || data.classicRooms < 0 || data.suiteRooms < 0) {
+          return "Room counts cannot be negative.";
+        }
+        if (!Number.isInteger(data.premiumRooms) || !Number.isInteger(data.classicRooms) || !Number.isInteger(data.suiteRooms)) {
+          return "Room counts must be whole numbers.";
+        }
+
+        // Rates and advance payment non-negative
+        if (data.premiumRate < 0 || data.classicRate < 0 || data.suiteRate < 0 || data.advancePayment < 0) {
+          return "Rates and advance payment cannot be negative.";
+        }
+
+        if (!data.paymentMode) return "Please select a payment mode.";
+        if (!data.paymentDate) return "Payment date is required.";
+
+        // Payment date should be >= booking date
+        if (new Date(data.paymentDate) < new Date(data.bookingDate)) {
+          return "Payment date cannot be before booking date.";
+        }
+
+        return null;
+      }
+
+      // Room availability validation (localStorage bookings)
+      function validateRoomAvailability(data) {
+        const bookings = JSON.parse(localStorage.getItem("bookings") || "[]");
+
+        let bookedPremium = 0, bookedClassic = 0, bookedSuite = 0;
+
+        bookings.forEach(b => {
+          if (b.checkIn === data.checkIn) {
+            bookedPremium += b.premiumRooms || 0;
+            bookedClassic += b.classicRooms || 0;
+            bookedSuite += b.suiteRooms || 0;
+          }
+        });
+
+        const remainingPremium = 9 - bookedPremium;
+        const remainingClassic = 8 - bookedClassic;
+        const remainingSuite = 2 - bookedSuite;
+        const remainingTotal = 19 - (bookedPremium + bookedClassic + bookedSuite);
+        const newTotal = data.premiumRooms + data.classicRooms + data.suiteRooms;
+
+        if (data.premiumRooms > remainingPremium) {
+          return `Only ${remainingPremium} Premium room(s) left for ${data.checkIn}.`;
+        }
+        if (data.classicRooms > remainingClassic) {
+          return `Only ${remainingClassic} Classic room(s) left for ${data.checkIn}.`;
+        }
+        if (data.suiteRooms > remainingSuite) {
+          return `Only ${remainingSuite} Suite room(s) left for ${data.checkIn}.`;
+        }
+        if (newTotal > remainingTotal) {
+          return `Only ${remainingTotal} total room(s) left for ${data.checkIn}.`;
+        }
+        return null;
+      }
+
+      // Main submission handler
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        clearError();
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Saving...";
+
+        // Gather form data
+        const data = {
+          guestName: form.guestName.value.trim(),
+          guestPhone: form.guestPhone.value.trim(),
+          bookingDate: form.bookingDate.value,
+          checkIn: form.checkIn.value,
+          checkOut: form.checkOut.value,
+          premiumRate: Number(form.premiumRate.value),
+          premiumRooms: Number(form.premiumRooms.value),
+          classicRate: Number(form.classicRate.value),
+          classicRooms: Number(form.classicRooms.value),
+          suiteRate: Number(form.suiteRate.value),
+          suiteRooms: Number(form.suiteRooms.value),
+          gstEnabled: form.gstToggle.checked,
+          advancePayment: Number(form.advancePayment.value),
+          paymentMode: form.paymentMode.value,
+          paymentDate: form.paymentDate.value,
+          id: Date.now()
+        };
+
+        // Validate inputs
+        let error = validateForm(data);
+        if (error) {
+          showError(error);
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Generate Invoice";
+          return;
+        }
+
+        // Validate room availability
+        error = validateRoomAvailability(data);
+        if (error) {
+          showError(error);
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Generate Invoice";
+          return;
+        }
+
+        // Calculate costs
+        const baseTotal = data.premiumRooms * data.premiumRate +
+                          data.classicRooms * data.classicRate +
+                          data.suiteRooms * data.suiteRate;
+        data.gstAmount = data.gstEnabled ? +(baseTotal * 0.12).toFixed(2) : 0;
+        data.baseTotal = baseTotal;
+        data.totalWithGst = +(baseTotal + data.gstAmount).toFixed(2);
+
+        try {
+          // Save to localStorage
+          const bookings = JSON.parse(localStorage.getItem("bookings") || "[]");
+          bookings.push(data);
+          localStorage.setItem("bookings", JSON.stringify(bookings));
+          localStorage.setItem("invoiceData", JSON.stringify(data));
+
+          // Save to Firebase Realtime Database
+          await firebasePush(firebaseRef(firebaseDB, "bookings"), data);
+
+          alert("Booking saved successfully!");
+          window.location.href = "showing.html";
+        } catch (err) {
+          showError("Failed to save booking. Please try again.");
+          console.error("Firebase error:", err);
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Generate Invoice";
+        }
+      });
+
+      // Optional: Format phone input to accept only digits
+      const phoneInput = form.guestPhone;
+      phoneInput.addEventListener("input", () => {
+        phoneInput.value = phoneInput.value.replace(/[^\d]/g, '').slice(0, 10);
+      });
+
+      // Set min dates for date inputs
+      const todayStr = new Date().toISOString().split("T")[0];
+      form.bookingDate.min = todayStr;
+      form.checkIn.min = todayStr;
+      form.checkOut.min = todayStr;
+      form.paymentDate.min = todayStr;
+
+      // Sync check-out min date dynamically
+      form.checkIn.addEventListener("change", () => {
+        if (form.checkIn.value) {
+          form.checkOut.min = form.checkIn.value;
+          if (form.checkOut.value < form.checkIn.value) {
+            form.checkOut.value = "";
+          }
+        }
+      });
+    })();
+  </script>
+
+</body>
+</html>
